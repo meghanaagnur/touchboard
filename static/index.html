@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --marker:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; background:#0f172a; color:#fff; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:-.5px; }
+  .logo span { color:#60a5fa; }
+  .tag { font-size:12px; color:#94a3b8; }
+  .grow { flex:1; }
+  .pill { font-size:12px; padding:4px 10px; border-radius:99px; background:#1e293b; color:#cbd5e1; white-space:nowrap; }
+  .pill.on { background:#14532d; color:#bbf7d0; } .pill.err { background:#7f1d1d; color:#fecaca; }
+  .clock { display:flex; flex-direction:column; min-width:260px; gap:4px; }
+  .clock .row { display:flex; justify-content:space-between; font-size:12px; color:#cbd5e1; }
+  .bar { height:8px; background:#1e293b; border-radius:6px; overflow:hidden; position:relative; }
+  .bar > div { height:100%; background:linear-gradient(90deg,#22c55e,#eab308,#ef4444); width:0%; transition:width .5s; }
+  main { flex:1; display:grid; grid-template-columns: 1fr 340px; gap:14px; padding:14px; min-height:0; }
+  .boardwrap { background:#fff; border-radius:14px; box-shadow:0 1px 3px #0001, 0 10px 30px #0f172a14; position:relative; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .boardhead { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); }
+  .boardhead h2 { margin:0; font-size:16px; }
+  .crumbs { display:flex; gap:6px; flex-wrap:wrap; }
+  .crumb { font-size:11px; padding:3px 8px; border-radius:99px; background:#eef2ff; color:#3730a3; }
+  .crumb.done { background:#dcfce7; color:#166534; } .crumb.cut { background:#f1f5f9; color:#94a3b8; text-decoration:line-through; } .crumb.now { background:#2563eb; color:#fff; }
+  #stage { position:relative; flex:1; min-height:0; }
+  #board, #armlayer { position:absolute; inset:0; width:100%; height:100%; }
+  .subtitle { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); max-width:80%; background:#0f172ae6; color:#fff; padding:10px 16px; border-radius:10px; font-size:17px; line-height:1.35; text-align:center; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .subtitle.show { opacity:1; }
+  .banner { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:8px 14px; border-radius:10px; font-weight:600; font-size:14px; opacity:0; transition:all .3s; }
+  .banner.show { opacity:1; top:20px; }
+  aside { display:flex; flex-direction:column; gap:12px; min-height:0; overflow:auto; }
+  .card { background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 1px 3px #0001; }
+  .card h3 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .cam { position:relative; border-radius:10px; overflow:hidden; background:#0f172a; aspect-ratio:4/3; }
+  .cam video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .cam .mood { position:absolute; left:8px; top:8px; background:#000a; color:#fff; padding:4px 10px; border-radius:99px; font-weight:600; font-size:13px; }
+  .cam .priv { position:absolute; right:8px; bottom:8px; background:#000a; color:#a7f3d0; padding:2px 8px; border-radius:99px; font-size:10px; }
+  .meters { display:grid; grid-template-columns: 74px 1fr; gap:5px 8px; align-items:center; font-size:12px; margin-top:10px; }
+  .meter { height:7px; background:#f1f5f9; border-radius:4px; overflow:hidden; } .meter > div { height:100%; width:0; transition:width .25s; }
+  .btns { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:12px; }
+  button:hover { background:#f8fafc; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; padding:10px 16px; font-size:14px; }
+  button.lost { background:#fff7ed; border-color:#fdba74; color:#9a3412; font-weight:600; }
+  #log { font-size:12px; display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; }
+  #log div { padding:6px 8px; border-radius:8px; background:#f8fafc; border-left:3px solid var(--accent); }
+  #log div.adapt { border-color:var(--warn); background:#fffbeb; } #log div.good { border-color:var(--ok); background:#f0fdf4; }
+  .quiz { position:absolute; inset:0; background:#ffffffee; display:none; align-items:center; justify-content:center; }
+  .quiz.show { display:flex; }
+  .quiz .box { width:min(560px,90%); }
+  .quiz h4 { font-size:22px; margin:0 0 14px; }
+  .quiz button { display:block; width:100%; text-align:left; font-size:16px; padding:12px 14px; margin-bottom:8px; }
+  .overlay { position:fixed; inset:0; background:#0f172acc; display:flex; align-items:center; justify-content:center; z-index:10; }
+  .overlay.hide { display:none; }
+  .modal { background:#fff; border-radius:18px; padding:28px; width:min(560px,92vw); box-shadow:0 30px 80px #0006; }
+  .modal h1 { margin:0 0 4px; font-size:28px; } .modal p { color:var(--muted); margin:0 0 18px; }
+  label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:12px 0 4px; }
+  input, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:15px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .chips button { font-size:11px; }
+  .report ul { margin:4px 0 12px; padding-left:18px; } .report h4 { margin:12px 0 2px; }
+  .stats { display:flex; gap:10px; margin:10px 0; } .stat { flex:1; background:#f8fafc; border-radius:10px; padding:10px; text-align:center; } .stat b { display:block; font-size:24px; }
+  kbd { font-size:10px; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Board<span>Brain</span></div>
+  <div class="tag">the robot tutor that reads the room</div>
+  <div class="grow"></div>
+  <div class="clock">
+    <div class="row"><span id="examLeft">Exam in —</span><span id="planInfo">plan —</span></div>
+    <div class="bar"><div id="timeBar"></div></div>
+  </div>
+  <span class="pill" id="llmPill">AI: …</span>
+  <span class="pill" id="twinPill">Twin: …</span>
+</header>
+
+<main>
+  <section class="boardwrap">
+    <div class="boardhead"><h2 id="secTitle">Whiteboard</h2><div class="grow"></div><div class="crumbs" id="crumbs"></div></div>
+    <div id="stage">
+      <canvas id="board"></canvas>
+      <canvas id="armlayer"></canvas>
+      <div class="banner" id="banner"></div>
+      <div class="subtitle" id="subtitle"></div>
+      <div class="quiz" id="quiz"><div class="box"><h4 id="quizQ"></h4><div id="quizOpts"></div></div></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h3>What the robot sees</h3>
+      <div class="cam"><video id="video" autoplay muted playsinline></video><div class="mood" id="moodTag">camera off</div><div class="priv">on-device only · no video leaves</div></div>
+      <div class="meters">
+        <span>Engaged</span><div class="meter"><div id="m_engaged" style="background:var(--ok)"></div></div>
+        <span>Confused</span><div class="meter"><div id="m_confused" style="background:var(--warn)"></div></div>
+        <span>Stressed</span><div class="meter"><div id="m_stressed" style="background:var(--bad)"></div></div>
+        <span>Away</span><div class="meter"><div id="m_bored" style="background:#94a3b8"></div></div>
+      </div>
+      <div class="btns">
+        <button class="lost" id="lostBtn">🤔 I'm lost</button>
+        <button data-mood="confused">confused <kbd>C</kbd></button>
+        <button data-mood="bored">bored <kbd>B</kbd></button>
+        <button data-mood="stressed">stressed <kbd>S</kbd></button>
+        <button data-mood="engaged">got it <kbd>G</kbd></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>How Board Brain is adapting</h3>
+      <div id="log"></div>
+    </div>
+    <div class="card">
+      <h3>Robot joints (live → SO-101 twin)</h3>
+      <div id="joints" style="font-family:ui-monospace,monospace;font-size:12px;color:#334155">—</div>
+    </div>
+  </aside>
+</main>
+
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h1>Board Brain 🤖✍️</h1>
+    <p>A robot tutor that plans around your exam clock, teaches at a whiteboard, and changes how it explains when your face says you're lost.</p>
+    <label>What's your exam on?</label>
+    <input id="topic" value="Robot Kinematics" placeholder="e.g. Thermodynamics Unit 3, Laplace transforms, Op-amps">
+    <div class="chips" id="topicChips"></div>
+    <div class="row2">
+      <div><label>Exam in</label>
+        <select id="hours"><option value="1">1 hour 😱</option><option value="3" selected>3 hours</option><option value="6">6 hours</option><option value="24">tomorrow</option></select></div>
+      <div><label>Year</label>
+        <select id="level"><option>1st-year</option><option selected>2nd-year</option><option>3rd-year</option><option>final-year</option></select></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:20px">
+      <button class="primary" id="startBtn">Start the lesson</button>
+      <span class="tag" id="startNote" style="color:var(--muted)"></span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hide" id="reportOverlay">
+  <div class="modal report" id="reportBody"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+<script src="fallback.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

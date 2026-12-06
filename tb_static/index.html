@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TouchBoard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="homeBtn" aria-label="TouchBoard home">
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span>Touch<b>Board</b></span>
+  </button>
+  <span class="tagline">Make any page touchable</span>
+  <div class="grow"></div>
+  <button class="pill talk" id="talkBtn" aria-pressed="false" title="Voice mode (Space)"><i class="i i-mic" aria-hidden="true"></i>Talk</button>
+  <span class="pill" id="llmPill">AI: …</span>
+  <span class="pill" id="twinPill">Cyberwave: …</span>
+</header>
+
+<!-- ============================ CREATE ============================ -->
+<main id="create" class="view">
+  <section class="hero">
+    <h1>Make any page <em>touchable</em>.</h1>
+    <p>Photograph a textbook diagram or describe a route. TouchBoard finds what matters, simplifies it for touch, adds Grade-1 Braille labels and plans the raised-dot path for a robot arm, shown here on a Cyberwave digital twin.</p>
+  </section>
+
+  <div class="modes" role="tablist" aria-label="Mode">
+    <button class="mode active" data-mode="learn" role="tab" aria-selected="true">
+      <span class="ico"><i class="i i-book" aria-hidden="true"></i></span><span><b>Learn</b><small>Textbook diagrams to tactile graphics</small></span>
+    </button>
+    <button class="mode" data-mode="travel" role="tab" aria-selected="false">
+      <span class="ico"><i class="i i-map" aria-hidden="true"></i></span><span><b>Travel</b><small>Spoken route to tactile route map</small></span>
+    </button>
+  </div>
+
+  <section class="panel" id="learnPanel">
+    <label class="drop" id="drop" tabindex="0">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="dropInner" id="dropInner">
+        <div class="big"><i class="i i-camera" aria-hidden="true"></i></div>
+        <b>Drop a photo of a diagram</b>
+        <span>or click to choose · JPG / PNG</span>
+      </div>
+      <img id="preview" alt="Uploaded diagram preview" hidden>
+    </label>
+    <div class="or"><span>or describe it</span></div>
+    <div class="inputRow">
+      <input id="topic" placeholder="e.g. simple electric circuit, lever, right-angled triangle" aria-label="Topic">
+      <button class="mic" data-target="topic" aria-label="Speak the topic"><i class="i i-mic" aria-hidden="true"></i></button>
+    </div>
+    <div class="chips">
+      <button data-topic="simple electric circuit"><i class="i i-link" aria-hidden="true"></i>Simple circuit</button>
+      <button data-topic="first class lever"><i class="i i-link" aria-hidden="true"></i>Lever</button>
+      <button data-topic="right angled triangle with labelled sides"><i class="i i-link" aria-hidden="true"></i>Right triangle</button>
+      <button data-topic="human heart, four chambers"><i class="i i-link" aria-hidden="true"></i>Human heart</button>
+    </div>
+  </section>
+
+  <section class="panel" id="travelPanel" hidden>
+    <div class="inputRow">
+      <textarea id="route" rows="4" placeholder="Speak or type the route, e.g. “From the main entrance walk straight 15 steps, go down the stairs, turn left, platform 3 is on the right.”" aria-label="Route"></textarea>
+      <button class="mic tall" data-target="route" aria-label="Speak the route"><i class="i i-mic" aria-hidden="true"></i></button>
+    </div>
+    <div class="chips">
+      <button data-route="station"><i class="i i-link" aria-hidden="true"></i>Pune Station to Platform 3</button>
+      <button data-routetext="From the hospital main gate walk straight 20 steps to reception on the left. Turn right, walk 10 steps, take the ramp up. The OPD waiting room is at the end on the left."><i class="i i-link" aria-hidden="true"></i>Hospital gate to OPD</button>
+    </div>
+    <p class="note">Only the facts you give are used. TouchBoard never invents landmarks.</p>
+  </section>
+
+  <div class="go">
+    <button class="primary" id="makeBtn">Make it touchable <i class="i i-chev" aria-hidden="true"></i></button>
+  </div>
+
+  <p class="voiceHint">Blind or low vision? Press <kbd>Space</kbd> and speak, for example “make a map from the main gate, walk 20 steps, turn left”.</p>
+
+  <ol class="checklist" id="checklist" hidden aria-live="polite">
+    <li data-k="read">Reading the diagram</li>
+    <li data-k="simplify">Simplifying for touch</li>
+    <li data-k="braille">Translating labels to Braille</li>
+    <li data-k="plan">Planning embossing points</li>
+  </ol>
+</main>
+
+<!-- ============================ STUDIO ============================ -->
+<main id="studio" class="view" hidden>
+  <section class="stageCol">
+    <div class="stageHead">
+      <button class="back" id="backBtn" aria-label="Back to dashboard"><i class="i i-chev" aria-hidden="true"></i>Dashboard</button>
+      <div>
+        <div class="eyebrow" id="modeTag">LEARN</div>
+        <h2 id="pageTitle">—</h2>
+      </div>
+      <div class="grow"></div>
+      <div class="seg lvl" role="radiogroup" aria-label="Detail level">
+        <button data-level="1">Beginner</button>
+        <button data-level="2" class="on">Intermediate</button>
+        <button data-level="3">Detailed</button>
+      </div>
+      <div class="seg view" role="radiogroup" aria-label="View">
+        <button data-view="sighted" class="on">Sighted</button>
+        <button data-view="touch">Touch</button>
+        <button data-view="split">Compare</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Tactile page being embossed"></canvas>
+      <div class="caption" id="caption"></div>
+      <div class="explore" id="explore" hidden aria-live="polite">
+        <div class="exTop"><span class="exNum" id="exNum">1 / 1</span><b id="exName">—</b></div>
+        <div class="exSay" id="exSay"></div>
+        <div class="exKeys"><kbd>←</kbd><kbd>→</kbd> move <kbd>R</kbd> repeat <kbd>E</kbd> explain <kbd>H</kbd> help <kbd>Esc</kbd> exit</div>
+        <div class="exVoice"><button class="ghost small" id="exMic"><i class="i i-mic" aria-hidden="true"></i>Voice commands</button><span id="exHeard"></span></div>
+      </div>
+      <div class="feelHint" id="feelHint" hidden>Close your eyes and explore. Move slowly over the raised dots.</div>
+    </div>
+    <div class="stageFoot">
+      <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="ringFg"/></svg><span id="ringPct">0%</span></div>
+      <div class="prog"><b id="dotCount">0 / 0 dots</b><span id="eta">ready</span></div>
+      <div class="grow"></div>
+      <div class="speed" role="radiogroup" aria-label="Embossing speed">
+        <button data-speed="1">1×</button><button data-speed="4" class="on">4×</button><button data-speed="0">Instant</button>
+      </div>
+      <button class="ghost" id="embossBtn"><i class="i i-refresh" aria-hidden="true"></i>Re-emboss</button>
+      <button class="ghost" id="exploreBtn"><i class="i i-compass" aria-hidden="true"></i>Explore</button>
+      <button class="feel" id="feelBtn"><i class="i i-hand" aria-hidden="true"></i>Feel it <i class="i i-chev" aria-hidden="true"></i></button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button data-tab="page" class="on">Page</button>
+      <button data-tab="desc">Description</button>
+      <button data-tab="robot">Robot</button>
+    </div>
+    <div class="tab" id="tab-page">
+      <label class="keySwitch"><input type="checkbox" id="keyToggle" checked><span class="sw" aria-hidden="true"></span><span><b>Symbol key on the sheet</b><small>Short Braille codes on the diagram, full words and symbol samples in a key strip at the bottom.</small></span></label>
+      <div id="aiWrap" hidden>
+        <h4>What TouchBoard understood</h4>
+        <div id="aiComp" class="aiComp"></div>
+        <ul id="aiRel" class="aiList"></ul>
+        <details class="aiRemoved"><summary id="aiRemSum">Clutter removed</summary><ul id="aiRem" class="aiList"></ul></details>
+      </div>
+      <h4>Tactile design checks</h4>
+      <ul id="checks" class="checks"></ul>
+      <p class="note tight">Automatic guidance against tactile-graphics rules of thumb. Not a certification; have a tactile reader verify.</p>
+      <h4>Braille labels and codes <small class="muted">(Grade 1, uncontracted)</small></h4>
+      <div id="labelList" class="labelList"></div>
+      <h4>Tactile symbols</h4>
+      <div id="legend" class="legend"></div>
+      <div id="origWrap" hidden><h4>Original</h4><img id="orig" alt="Original diagram"></div>
+    </div>
+    <div class="tab" id="tab-desc" hidden>
+      <button class="primary small" id="playDesc">▶ Play description</button>
+      <div id="descText" class="descText"></div>
+      <div id="stepsWrap" hidden><h4>Directions</h4><ol id="steps" class="steps"></ol></div>
+    </div>
+    <div class="tab" id="tab-robot" hidden>
+      <div class="twinCard"><span class="dotLive" id="twinDot"></span><div><b id="twinTitle">SO-101 digital twin</b><small id="twinDetail">—</small></div></div>
+      <button class="primary small" id="testArm" style="margin-bottom:14px"><i class="i i-refresh" aria-hidden="true"></i>Test arm (10 s sweep)</button>
+      <h4>Sheet in Cyberwave</h4>
+      <div class="seg paperSeg" role="radiogroup" aria-label="Sheet updates"><button data-paper="end">When finished</button><button data-paper="live">Live</button><button data-paper="off">Off</button></div>
+      <p class="note tight" style="margin-top:8px">Each sheet update edits the Cyberwave scene. If the arm stops following, use "When finished" or "Off".</p>
+      <h4>Pre-flight trajectory check <span class="tag pred">Predicted</span></h4>
+      <div id="preflight" class="preflight">—</div>
+      <h4>Joint angles <span class="tag pred">Commanded</span></h4>
+      <pre id="joints" class="joints">—</pre>
+      <h4>Intended vs twin-reported <span class="tag" id="telTag">No telemetry</span></h4>
+      <div id="telemetry" class="telemetry"><p class="note tight">Waiting for joint state from Cyberwave…</p></div>
+      <h4>Embossing plan</h4>
+      <div class="kv"><span>Raised-line dots</span><b id="kvLine">0</b><span>Braille dots</span><b id="kvBraille">0</b><span>Pen travel</span><b id="kvTravel">0 cm</b></div>
+      <p class="note">Simulation only. Intended hardware: SO-101 with a stylus on foil or swell paper. Not yet validated on a physical arm, and IK calibration is nominal.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="voiceBar" id="voiceBar" hidden aria-live="polite"><span class="vbDot" aria-hidden="true"></span><b>Listening</b><span id="vbHeard">Say “help” any time</span></div>
+<script src="braille.js"></script>
+<script src="pages.js"></script>
+<script src="app.js"></script>
+<script src="features.js"></script>
+<script src="voice.js"></script>
+</body>
+</html>
